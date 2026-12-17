@@ -371,12 +371,10 @@ endif
 # get the output path base name for simulation outputs, First arg is the binary
 get_sim_out_name = $(output_dir)/$(call get_out_name,$(1))$(if $(EXTRA_SIM_OUT_NAME),.$(EXTRA_SIM_OUT_NAME),)
 # With EVENTTRACE_OUT, a run of a traced config records its EventTrace bundle in $(EVENTTRACE_OUT)/<program>/: the
-# config's manifest, copied from the build as $(CONFIG).eventtrace.json, and the trace, <program>.etbf. First arg is
-# the binary.
+# trace, <program>.etbf, and the config's manifest, which the simulator writes beside it as $(CONFIG).eventtrace.json.
+# First arg is the binary.
 get_eventtrace_bundle = $(EVENTTRACE_OUT)/$(call get_out_name,$(1))
 get_eventtrace_flag = $(if $(EVENTTRACE_OUT),+eventtrace=$(call get_eventtrace_bundle,$(1))/$(call get_out_name,$(1)).etbf)
-make_eventtrace_bundle = $(if $(EVENTTRACE_OUT),mkdir -p $(call get_eventtrace_bundle,$(1)) && \
-	cp $(build_dir)/$(long_name).eventtrace.json $(call get_eventtrace_bundle,$(1))/$(CONFIG).eventtrace.json)
 # sim flags that are common to run-binary/run-binary-fast/run-binary-debug
 get_common_sim_flags = $(SIM_FLAGS) $(EXTRA_SIM_FLAGS) $(SEED_FLAG) $(call get_loadmem_flag,$(1)) $(call get_loadarch_flag,$(1)) \
 	$(call get_eventtrace_flag,$(1))
@@ -388,7 +386,6 @@ run-binary: check-binary $(BINARY).run
 run-binaries: check-binaries $(addsuffix .run,$(wildcard $(BINARIES)))
 
 %.run: %.check-exists $(SIM_PREREQ) | $(output_dir)
-	$(call make_eventtrace_bundle,$*)
 	(set -o pipefail && $(NUMA_PREFIX) $(sim) \
 		$(PERMISSIVE_ON) \
 		$(call get_common_sim_flags,$*) \
@@ -403,7 +400,6 @@ run-binary-fast: check-binary $(BINARY).run.fast
 run-binaries-fast: check-binaries $(addsuffix .run.fast,$(wildcard $(BINARIES)))
 
 %.run.fast: %.check-exists $(SIM_PREREQ) | $(output_dir)
-	$(call make_eventtrace_bundle,$*)
 	(set -o pipefail && $(NUMA_PREFIX) $(sim) \
 		$(PERMISSIVE_ON) \
 		$(call get_common_sim_flags,$*) \
@@ -422,7 +418,6 @@ run-binaries-debug-bg: check-binaries $(addsuffix .run.debug.bg,$(wildcard $(BIN
 ifeq (1,$(DUMP_BINARY))
 	if [ "$*" != "none" ]; then riscv64-unknown-elf-objdump -D -S $* > $(call get_sim_out_name,$*).dump ; fi
 endif
-	$(call make_eventtrace_bundle,$*)
 	(set -o pipefail && $(NUMA_PREFIX) $(sim_debug) \
 		$(PERMISSIVE_ON) \
 		$(call get_common_sim_flags,$*) \
@@ -435,7 +430,6 @@ endif
 
 %.run.debug.bg: %.check-exists $(SIM_DEBUG_PREREQ) | $(output_dir)
 	if [ "$*" != "none" ]; then riscv64-unknown-elf-objdump -D -S $* > $(call get_sim_out_name,$*).dump ; fi
-	$(call make_eventtrace_bundle,$*)
 	(set -o pipefail && $(NUMA_PREFIX) $(sim_debug) \
 		$(PERMISSIVE_ON) \
 		$(call get_common_sim_flags,$*) \

@@ -7,7 +7,7 @@ import freechips.rocketchip.diplomacy.{LazyModule}
 import org.chipsalliance.cde.config.{Field, Parameters, Config}
 import freechips.rocketchip.util.{ResetCatchAndSync, DontTouch, ElaborationArtefacts}
 import freechips.rocketchip.prci.{ClockBundle, ClockBundleParameters, ClockSinkParameters, ClockParameters}
-import chipyard.stage.phases.TargetDirKey
+import chipyard.stage.phases.{TargetDirKey, ConfigNameKey}
 import chipyard.config.EventTraceKey
 import eventtrace.EventTrace
 
@@ -97,8 +97,9 @@ trait HasHarnessInstantiators {
       s"Selected Harness does not support multi-chip")
 
     // Elaborate EventTrace annotations only in configs with WithEventTrace, before any chip top elaborates, and
-    // describe the traced events next to the .dts.
-    EventTrace.enable(p(EventTraceKey))
+    // describe the traced events next to the .dts. The design is named after the config, so each run's bundle holds
+    // its manifest as <config>.eventtrace.json.
+    EventTrace.enable(p(EventTraceKey), design = p(ConfigNameKey))
     if (p(EventTraceKey)) ElaborationArtefacts.add("eventtrace.json", EventTrace.manifest)
 
     val lazyDuts = chipParameters.zipWithIndex.map { case (q,i) =>
