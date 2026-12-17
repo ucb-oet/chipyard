@@ -12,6 +12,8 @@ import freechips.rocketchip.diplomacy._
 import chipyard.stage._
 
 case object TargetDirKey extends Field[String](".")
+/** The config's name as the build gives it, `$(CONFIG)`: its classes' short names joined by `_`. */
+case object ConfigNameKey extends Field[String]("")
 
 /** Constructs a generator function that returns a top module with given config parameters */
 class PreElaboration extends Phase with PreservesAll with HasChipyardStageUtils {
@@ -27,6 +29,7 @@ class PreElaboration extends Phase with PreservesAll with HasChipyardStageUtils 
 
     val config = getConfig(rOpts.configNames.get).alterPartial {
       case TargetDirKey => stageOpts.targetDir
+      case ConfigNameKey => rOpts.configClass.get
     }
 
     val gen = () =>
