@@ -23,13 +23,7 @@
     "disassemble": {"bits": "bits", "pc": "pc", "isa": "rv64gcv"}
   },
   {
-    "object": "vload",
-    "tracks": "stage",
-    "label": "addr",
-    "hide": ["complete"]
-  },
-  {
-    "object": "vstore",
+    "object": "vmemreq",
     "tracks": "stage",
     "label": "addr",
     "hide": ["complete"]
