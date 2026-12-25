@@ -21,5 +21,11 @@
     "label": "pc",
     "hide": ["complete"],
     "disassemble": {"bits": "bits", "pc": "pc", "isa": "rv64gcv"}
+  },
+  {
+    "object": "vload",
+    "tracks": "stage",
+    "label": "addr",
+    "hide": ["complete"]
   }
 ]
