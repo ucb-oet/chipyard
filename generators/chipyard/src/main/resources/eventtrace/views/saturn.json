@@ -27,5 +27,11 @@
     "tracks": "stage",
     "label": "addr",
     "hide": ["complete"]
+  },
+  {
+    "object": "vstore",
+    "tracks": "stage",
+    "label": "addr",
+    "hide": ["complete"]
   }
 ]
